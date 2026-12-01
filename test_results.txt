@@ -1,0 +1,84 @@
+PROJECT 7: TEXT-TO-SQL COPILOT - ACCURACY TEST
+Dataset: Global Superstore (51,290 rows)
+Tool: Gemini + SQLite + Streamlit
+
+==================================================
+BASELINE TEST (5 Questions)
+==================================================
+
+Q1. What is the total sales and total profit?
+Expected: Sales 12,642,905 | Profit 1,467,457.29
+Result: Correct (first attempt)
+Model: gemini-3.5-flash-lite
+
+Q2. Show sales by market
+Expected: APAC 3,585,833 | EU 2,938,139 | US 2,297,354 | LATAM 2,164,687 | EMEA 806,184 | Africa 783,776 | Canada 66,932
+Result: Correct (first attempt)
+Model: gemini-3.5-flash-lite
+
+Q3. Top 5 products by sales
+Expected: Apple Smart Phone Full Size 86,936 | Cisco Smart Phone Full Size 76,441 | Motorola Smart Phone Full Size 73,159 | Nokia Smart Phone Full Size 71,904 | Canon imageCLASS 2200 Advanced Copier 61,600
+Result: Correct (first attempt)
+Model: gemini-3.5-flash-lite
+
+Q4. Average discount by segment
+Expected: Consumer 0.144 | Corporate 0.143 | Home Office 0.141
+Result: Correct (first attempt)
+Model: gemini-3.5-flash-lite
+
+Q5. Top 5 countries by profit
+Expected: United States 286,397.02 | China 150,683.08 | India 129,071.84 | United Kingdom 111,900.15 | France 109,029.00
+First attempt: Partial (country names correct, profit number missing)
+Fix: Added a prompt instruction to always include the ranking metric in the SELECT list
+After fix: Correct
+Model: gemini-3.5-flash-lite
+
+BASELINE SCORE:
+- First attempt: 4 / 5 correct
+- After prompt fix: 5 / 5 correct
+
+==================================================
+ADVANCED TEST (5 Tricky Questions)
+==================================================
+
+T1. Total sales in 2013
+Expected: 3,405,860
+Result: Correct (first attempt)
+Model: gemini-3.5-flash-lite
+
+T2. Average sales per order
+Expected: 505.01 (total sales / unique orders)
+First attempt: Wrong (246.4984, averaged per row instead of per order)
+Fix: Added dataset rules to the prompt (each row is a line item, use COUNT(DISTINCT Order_ID))
+After fix: Correct (505.01)
+Model: gemini-3.5-flash-lite
+
+T3. How many unique customers are there?
+Expected: 4,873
+Result: Correct (first attempt)
+Model: gemini-3.5-flash-lite
+
+T4. Which market has the highest profit?
+Expected: APAC, 436,000.05
+Result: Correct (first attempt)
+Model: gemini-3.5-flash-lite
+
+T5. Total orders by order priority
+Expected: Medium 14,484 | High 7,767 | Critical 1,967 | Low 1,212
+First attempt: Wrong (Medium 29,433 | High 15,501 | Critical 3,932 | Low 2,424, counted rows instead of unique orders)
+Fix: Same dataset rules (never use COUNT(*) for orders)
+After fix: Correct
+Model: gemini-3.5-flash-lite
+
+ADVANCED SCORE:
+- First attempt: 3 / 5 correct
+- After prompt fix: 5 / 5 correct
+
+==================================================
+OVERALL SUMMARY (10 questions)
+==================================================
+- First attempt: 7 / 10 correct (70%)
+- After prompt improvements: 10 / 10 correct (100%)
+- Key learning: LLM confused "order" with "row". Fixed by giving the model dataset rules in the prompt.
+- Key learning: LLM sometimes skipped the ranking metric in SELECT. Fixed with an explicit prompt instruction.
+- Note: Fixes were made on these same questions, so a fresh set of new questions should be tested for an unbiased score.
