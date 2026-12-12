@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+*_old.txt
+global_superstore.csv
+original_global_superstore.csv
